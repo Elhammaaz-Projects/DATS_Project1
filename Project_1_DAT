@@ -14,4 +14,8 @@ pdf_document:
 toc_depth: '3'
 ---
 
+mh_tech$Mental_Health_Status[mh_tech$Mental_Health_Status == "Poor"] <- 0
+mh_tech$Mental_Health_Status[mh_tech$Mental_Health_Status == "Fair"] <- 0
 
+mh_tech$Mental_Health_Status[mh_tech$Mental_Health_Status == "Good"] <- 1
+mh_tech$Mental_Health_Status[mh_tech$Mental_Health_Status == "Excellent"] <- 1
