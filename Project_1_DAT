@@ -20,8 +20,21 @@ mh_tech$Mental_Health_Status[mh_tech$Mental_Health_Status == "Fair"] <- 0
 mh_tech$Mental_Health_Status[mh_tech$Mental_Health_Status == "Good"] <- 1
 mh_tech$Mental_Health_Status[mh_tech$Mental_Health_Status == "Excellent"] <- 1
 
-mh_tech <- mh_tech %>%
-  mutate(Mental_Health_Status = recode(
-    Mental_Health_Status,
-    "Poorer" = "0",
-    "Better" = "1")
+mh_tech$Sleep_Hours <- ifelse(
+  mh_tech$Sleep_Hours >= 7,
+  "High",
+  "Low"
+)
+
+mh_tech$Mental_Health_Status <- as.factor(mh_tech$Mental_Health_Status)
+summary(mh_tech)
+
+mh_tech$Mental_Health_Status <- ifelse(
+  mh_tech$Mental_Health_Status == 1,
+  "Better",
+  "Poorer"
+)
+
+mh_tech$Sleep_Hours <- as.factor(mh_tech$Sleep_Hours)
+summary(mh_tech)
+
