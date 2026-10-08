@@ -1,5 +1,5 @@
 ---
-title: ""
+title: "An Analysis of Daily Screen Time, Sleep Duration, and Self-Reported Mental Health Status"
 author: "Elham Maaz, Dylan, Damien"
 date: "`r Sys.Date()`"
 output:
