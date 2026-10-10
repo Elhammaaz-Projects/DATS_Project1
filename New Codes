@@ -85,3 +85,16 @@ table(Health_Analysis$Group)
 ```{r}
 table(Health_Analysis$Group, Health_Analysis$Mental_category)
 ```
+
+# Check Proportions across groups
+
+```{r}
+prop.table(table(Health_Analysis$Group,Health_Analysis$Mental_category), margin = 1)
+```
+
+# Check Percentages across groups
+
+```{r}
+round(prop.table(table(Health_Analysis$Group, Health_Analysis$Mental_category),
+    margin = 1) * 100, 2)
+```
