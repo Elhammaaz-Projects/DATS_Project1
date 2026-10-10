@@ -71,3 +71,11 @@ names(Health_Analysis)[names(Health_Analysis) == "Sleep_catego"] <- "Gender_cate
 ```{r}
 Health_Analysis$Mental_category <- ifelse(Health_Analysis$Mental_Health_Status %in% c("Poor", "Fair"), 0, 1)
 ```
+
+# Create comparison groups: Female (high/low screentime), Male(high/low screentime), Other (high/low screentime)
+
+```{r}
+Health_Analysis$Group <- interaction(Health_Analysis$Screen_category, Health_Analysis$Gender_category)
+
+table(Health_Analysis$Group)
+```
