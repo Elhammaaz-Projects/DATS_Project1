@@ -1,0 +1,71 @@
+---
+title: "An Analysis of Daily Screen Time, Sleep Duration, and Self-Reported Mental Health Status"
+author: "Elham, Dylan, Damien"
+date: "`r Sys.Date()`"
+output:
+  html_document:
+    code_folding: hide
+    number_sections: false
+    toc: yes
+    toc_depth: 3
+    toc_float: yes
+  pdf_document:
+    toc: yes
+    toc_depth: '3'
+---
+
+```{r init, include=F}
+# The package "ezids" (EZ Intro to Data Science) includes some helper functions we developed for the course. 
+# Some of the frequently used functions are loadPkg(), xkabledply(), xkablesummary(), uzscale(), etc.
+# You will need to install it (once) from GitHub.
+# library(devtools)
+# devtools::install_github("physicsland/ezids")
+# Then load the package in your R session.
+library(ezids)
+```
+
+```{r setup, include=FALSE}
+# Some of common RMD options (and the defaults) are: 
+# include=T, eval=T, echo=T, results='hide'/'asis'/'markup',..., collapse=F, warning=T, message=T, error=T, cache=T, fig.width=6, fig.height=4, fig.dim=c(6,4) #inches, fig.align='left'/'center','right', 
+knitr::opts_chunk$set(warning = F, message = F)
+# Can globally set option for number display format.
+options(scientific=T, digits = 3) 
+# options(scipen=9, digits = 3) 
+```
+
+# Read csv file
+
+```{r}
+library(readxl)
+
+Health_Analysis <- read_excel("C:/users/Ibtisam/Downloads/HW/DATS6101/Project1_DATS6101/mental_health.xlsx")
+
+str(Health_Analysis)
+summary(Health_Analysis)
+```
+
+# Checking for missing values
+
+```{r}
+sum(is.na(Health_Analysis))
+```
+
+- There are 0 "NA" observations in the data. 
+
+# Creating screen-time categories
+
+```{r}
+Health_Analysis$Screen_category <- ifelse(Health_Analysis$Screen_Time_Hours > 5, "High", "Low")
+```
+
+# Creating Sleep-duration Categories
+
+```{r}
+Health_Analysis$Sleep_category <- ifelse(Health_Analysis$Screen_Time_Hours < 7, "Short", "Long")
+``` 
+
+# Create Mental Health Status Category
+
+```{r}
+Health_Analysis$Mental_category <- ifelse(Health_Analysis$Mental_Health_Status %in% c("Poor", "Fair"), 0, 1)
+```
