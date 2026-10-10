@@ -79,3 +79,9 @@ Health_Analysis$Group <- interaction(Health_Analysis$Screen_category, Health_Ana
 
 table(Health_Analysis$Group)
 ```
+
+# Compare mental health status across groups
+
+```{r}
+table(Health_Analysis$Group, Health_Analysis$Mental_category)
+```
