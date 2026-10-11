@@ -1,6 +1,6 @@
 ---
 title: "An Analysis of Daily Screen Time, Sleep Duration, and Self-Reported Mental Health Status"
-author: "Elham, Dylan, Damien"
+author: "Elham, Dylan, Damian"
 date: "`r Sys.Date()`"
 output:
   html_document:
@@ -97,4 +97,15 @@ prop.table(table(Health_Analysis$Group,Health_Analysis$Mental_category), margin 
 ```{r}
 round(prop.table(table(Health_Analysis$Group, Health_Analysis$Mental_category),
     margin = 1) * 100, 2)
+```
+
+# Chi-squared test
+
+```{r}
+chitest = chisq.test(table(Health_Analysis$Group, Health_Analysis$Mental_category))
+chitest
+
+chitest$statistic
+chitest$p.value
+chitest$parameter
 ```
