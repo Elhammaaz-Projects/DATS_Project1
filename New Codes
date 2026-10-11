@@ -183,19 +183,28 @@ ggplot(data = gender_low, aes(x = Gender, y = Screen_Time_Hours)) +
         plot.title.position = "plot",                          
         plot.title = element_text(size = 12, face = "bold"))
 
-male_sth <- Health_Analysis %>%
-  filter(Gender == "Male")
+male_high <- Health_Analysis %>%
+  filter(Group == "High.Male")
 
-female_sth <- Health_Analysis %>%
-  filter(Gender == "Female")
+male_low <- Health_Analysis %>%
+  filter(Group == "Low.Male")
 
-other_sth <- Health_Analysis %>%
-  filter(Gender == "Other")
+female_high <- Health_Analysis %>%
+  filter(Group == "High.Female")
 
-ggplot(data = male_sth, aes(x = Screen_Time_Hours)) +
+female_low <- Health_Analysis %>%
+  filter(Group == "Low.Female")
+
+other_high <- Health_Analysis %>%
+  filter(Group == "High.Other")
+
+other_low <- Health_Analysis %>%
+  filter(Group == "Low.Other")
+
+ggplot(data = male_high, aes(x = Screen_Time_Hours)) +
   geom_histogram(binwidth = 0.5, colour = "black", fill = "skyblue") +
   labs(
-    title = "Histogram of Male Screen Time Hours",
+    title = "Histogram of Men with High Screen Time Hours",
     x = "Screen Time (hrs)",
     y = "Frequency",
   ) +
@@ -209,10 +218,27 @@ ggplot(data = male_sth, aes(x = Screen_Time_Hours)) +
         plot.title.position = "plot",                          
         plot.title = element_text(size = 12, face = "bold"))
 
-ggplot(data = female_sth, aes(x = Screen_Time_Hours)) +
+ggplot(data = male_low, aes(x = Screen_Time_Hours)) +
+  geom_histogram(binwidth = 0.5, colour = "black", fill = "skyblue") +
+  labs(
+    title = "Histogram of Men with Low Screen Time Hours",
+    x = "Screen Time (hrs)",
+    y = "Frequency",
+  ) +
+  theme_minimal(base_size = 12) +
+  theme(axis.ticks.x = element_line(),                        
+        axis.title.x = element_text(margin = margin(t = 10),
+                                    size = 10, face = "bold"), 
+        axis.text.y = element_text(size = 9),
+        axis.title.y = element_text(margin = margin(t = 10),
+                                    size = 10, face = "bold"), 
+        plot.title.position = "plot",                          
+        plot.title = element_text(size = 12, face = "bold"))
+
+ggplot(data = female_high, aes(x = Screen_Time_Hours)) +
   geom_histogram(binwidth = 0.5, colour = "black", fill = "pink") +
   labs(
-    title = "Histogram of Female Screen Time Hours",
+    title = "Histogram of Women with High Screen Time Hours",
     x = "Screen Time (hrs)",
     y = "Frequency",
   ) +
@@ -226,10 +252,10 @@ ggplot(data = female_sth, aes(x = Screen_Time_Hours)) +
         plot.title.position = "plot",                          
         plot.title = element_text(size = 12, face = "bold"))
 
-ggplot(data = other_sth, aes(x = Screen_Time_Hours)) +
-  geom_histogram(binwidth = 0.5, colour = "black", fill = "brown") +
+ggplot(data = female_low, aes(x = Screen_Time_Hours)) +
+  geom_histogram(binwidth = 0.5, colour = "black", fill = "pink") +
   labs(
-    title = "Histogram of Other Gender Screen Time Hours",
+    title = "Histogram of Women with Low Screen Time Hours",
     x = "Screen Time (hrs)",
     y = "Frequency",
   ) +
@@ -242,5 +268,40 @@ ggplot(data = other_sth, aes(x = Screen_Time_Hours)) +
                                     size = 10, face = "bold"), 
         plot.title.position = "plot",                          
         plot.title = element_text(size = 12, face = "bold"))
+
+ggplot(data = other_high, aes(x = Screen_Time_Hours)) +
+  geom_histogram(binwidth = 0.5, colour = "black", fill = "brown") +
+  labs(
+    title = "Histogram of Those With Other Genders With High Screen Time Hours",
+    x = "Screen Time (hrs)",
+    y = "Frequency",
+  ) +
+  theme_minimal(base_size = 12) +
+  theme(axis.ticks.x = element_line(),                        
+        axis.title.x = element_text(margin = margin(t = 10),
+                                    size = 10, face = "bold"), 
+        axis.text.y = element_text(size = 9),
+        axis.title.y = element_text(margin = margin(t = 10),
+                                    size = 10, face = "bold"), 
+        plot.title.position = "plot",                          
+        plot.title = element_text(size = 12, face = "bold"))
+
+ggplot(data = other_low, aes(x = Screen_Time_Hours)) +
+  geom_histogram(binwidth = 0.5, colour = "black", fill = "brown") +
+  labs(
+    title = "Histogram of Those With Other Genders With Low Screen Time Hours",
+    x = "Screen Time (hrs)",
+    y = "Frequency",
+  ) +
+  theme_minimal(base_size = 12) +
+  theme(axis.ticks.x = element_line(),                        
+        axis.title.x = element_text(margin = margin(t = 10),
+                                    size = 10, face = "bold"), 
+        axis.text.y = element_text(size = 9),
+        axis.title.y = element_text(margin = margin(t = 10),
+                                    size = 10, face = "bold"), 
+        plot.title.position = "plot",                          
+        plot.title = element_text(size = 12, face = "bold"))
+
 ```
 
