@@ -109,3 +109,106 @@ chitest$statistic
 chitest$p.value
 chitest$parameter
 ```
+
+```{r}
+gender_high <- Health_Analysis %>%
+  filter(Screen_category == "High")
+
+gender_low <- Health_Analysis %>%
+  filter(Screen_category == "Low")
+
+ggplot(data = gender_high, aes(x = Gender, y = Screen_Time_Hours)) +
+  geom_boxplot(colour = "black", fill = "gold") +
+  labs(
+    title = "Boxplot of High Screen Time by Gender",
+    x = "Gender",
+    y = "Screen Time (hrs)"
+  ) +
+  theme_minimal(base_size = 12) +
+  theme(axis.ticks.x = element_line(),                        
+        axis.title.x = element_text(margin = margin(t = 10),
+                                    size = 10, face = "bold"), 
+        axis.text.y = element_text(size = 9),
+        axis.title.y = element_text(margin = margin(t = 10),
+                                    size = 10, face = "bold"), 
+        plot.title.position = "plot",                          
+        plot.title = element_text(size = 12, face = "bold"))
+
+ggplot(data = gender_low, aes(x = Gender, y = Screen_Time_Hours)) +
+  geom_boxplot(colour = "black", fill = "gold") +
+  labs(
+    title = "Boxplot of Low Screen Time by Gender",
+    x = "Gender",
+    y = "Screen Time (hrs)",
+  ) +
+  theme_minimal(base_size = 12) +
+  theme(axis.ticks.x = element_line(),                        
+        axis.title.x = element_text(margin = margin(t = 10),
+                                    size = 10, face = "bold"), 
+        axis.text.y = element_text(size = 9),
+        axis.title.y = element_text(margin = margin(t = 10),
+                                    size = 10, face = "bold"), 
+        plot.title.position = "plot",                          
+        plot.title = element_text(size = 12, face = "bold"))
+
+male_sth <- Health_Analysis %>%
+  filter(Gender == "Male")
+
+female_sth <- Health_Analysis %>%
+  filter(Gender == "Female")
+
+other_sth <- Health_Analysis %>%
+  filter(Gender == "Other")
+
+ggplot(data = male_sth, aes(x = Screen_Time_Hours)) +
+  geom_histogram(binwidth = 0.5, colour = "black", fill = "skyblue") +
+  labs(
+    title = "Histogram of Male Screen Time Hours",
+    x = "Screen Time (hrs)",
+    y = "Frequency",
+  ) +
+  theme_minimal(base_size = 12) +
+  theme(axis.ticks.x = element_line(),                        
+        axis.title.x = element_text(margin = margin(t = 10),
+                                    size = 10, face = "bold"), 
+        axis.text.y = element_text(size = 9),
+        axis.title.y = element_text(margin = margin(t = 10),
+                                    size = 10, face = "bold"), 
+        plot.title.position = "plot",                          
+        plot.title = element_text(size = 12, face = "bold"))
+
+ggplot(data = female_sth, aes(x = Screen_Time_Hours)) +
+  geom_histogram(binwidth = 0.5, colour = "black", fill = "pink") +
+  labs(
+    title = "Histogram of Female Screen Time Hours",
+    x = "Screen Time (hrs)",
+    y = "Frequency",
+  ) +
+  theme_minimal(base_size = 12) +
+  theme(axis.ticks.x = element_line(),                        
+        axis.title.x = element_text(margin = margin(t = 10),
+                                    size = 10, face = "bold"), 
+        axis.text.y = element_text(size = 9),
+        axis.title.y = element_text(margin = margin(t = 10),
+                                    size = 10, face = "bold"), 
+        plot.title.position = "plot",                          
+        plot.title = element_text(size = 12, face = "bold"))
+
+ggplot(data = other_sth, aes(x = Screen_Time_Hours)) +
+  geom_histogram(binwidth = 0.5, colour = "black", fill = "brown") +
+  labs(
+    title = "Histogram of Other Gender Screen Time Hours",
+    x = "Screen Time (hrs)",
+    y = "Frequency",
+  ) +
+  theme_minimal(base_size = 12) +
+  theme(axis.ticks.x = element_line(),                        
+        axis.title.x = element_text(margin = margin(t = 10),
+                                    size = 10, face = "bold"), 
+        axis.text.y = element_text(size = 9),
+        axis.title.y = element_text(margin = margin(t = 10),
+                                    size = 10, face = "bold"), 
+        plot.title.position = "plot",                          
+        plot.title = element_text(size = 12, face = "bold"))
+```
+
