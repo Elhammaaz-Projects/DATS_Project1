@@ -99,6 +99,38 @@ round(prop.table(table(Health_Analysis$Group, Health_Analysis$Mental_category),
     margin = 1) * 100, 2)
 ```
 
+# Z-tests
+
+``` {r}
+loadPkg("BSDA")
+mean(Health_Analysis$Screen_Time_Hours)
+sd(Health_Analysis$Screen_Time_Hours)
+
+F_worse <- subset(Health_Analysis, subset = Gender == "Female" & Mental_category == 0)
+F_better <- subset(Health_Analysis, subset = Gender == "Female" & Mental_category == 1)
+M_worse <- subset(Health_Analysis, subset = Gender == "Male" & Mental_category == 0)
+M_better <- subset(Health_Analysis, subset = Gender == "Male" & Mental_category == 1)
+O_worse <- subset(Health_Analysis, subset = Gender == "Other" & Mental_category == 0)
+O_better <- subset(Health_Analysis, subset = Gender == "Other" & Mental_category == 1)
+
+ztest_F_worse = z.test(x=F_worse$Screen_Time_Hours, mu=7.98, sigma.x = 4.04)
+ztest_F_worse
+
+ztest_F_better = z.test(x=F_better$Screen_Time_Hours, mu=7.98, sigma.x = 4.04)
+ztest_F_better
+
+ztest_M_worse = z.test(x=M_worse$Screen_Time_Hours, mu=7.98, sigma.x = 4.04)
+ztest_M_worse
+
+ztest_M_better = z.test(x=M_better$Screen_Time_Hours, mu=7.98, sigma.x = 4.04)
+ztest_M_better
+
+ztest_O_worse = z.test(x=O_worse$Screen_Time_Hours, mu=7.98, sigma.x = 4.04)
+ztest_O_worse
+
+ztest_O_better = z.test(x=O_better$Screen_Time_Hours, mu=7.98, sigma.x = 4.04)
+ztest_O_better
+```
 # Chi-squared test
 
 ```{r}
