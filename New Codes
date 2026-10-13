@@ -99,48 +99,64 @@ round(prop.table(table(Health_Analysis$Group, Health_Analysis$Mental_category),
     margin = 1) * 100, 2)
 ```
 
-# Z-tests
+#Chi-Square Statistical test
 
-``` {r}
-loadPkg("BSDA")
-mean(Health_Analysis$Screen_Time_Hours)
-sd(Health_Analysis$Screen_Time_Hours)
+- The Chi-square Test examines whether self-reported mental health status (Poorer vs. Better) is significantly associated with the six gender-screen time categories.
 
-F_worse <- subset(Health_Analysis, subset = Gender == "Female" & Mental_category == 0)
-F_better <- subset(Health_Analysis, subset = Gender == "Female" & Mental_category == 1)
-M_worse <- subset(Health_Analysis, subset = Gender == "Male" & Mental_category == 0)
-M_better <- subset(Health_Analysis, subset = Gender == "Male" & Mental_category == 1)
-O_worse <- subset(Health_Analysis, subset = Gender == "Other" & Mental_category == 0)
-O_better <- subset(Health_Analysis, subset = Gender == "Other" & Mental_category == 1)
+- **Null Hypothesis:** Mental health status is independent of the six combined gender-daily screen-time categories.
 
-ztest_F_worse = z.test(x=F_worse$Screen_Time_Hours, mu=7.98, sigma.x = 4.04)
-ztest_F_worse
+- **Alternative Hypothesis:** Mental health status is associated with the six combined gender-daily screen-time categories.
 
-ztest_F_better = z.test(x=F_better$Screen_Time_Hours, mu=7.98, sigma.x = 4.04)
-ztest_F_better
-
-ztest_M_worse = z.test(x=M_worse$Screen_Time_Hours, mu=7.98, sigma.x = 4.04)
-ztest_M_worse
-
-ztest_M_better = z.test(x=M_better$Screen_Time_Hours, mu=7.98, sigma.x = 4.04)
-ztest_M_better
-
-ztest_O_worse = z.test(x=O_worse$Screen_Time_Hours, mu=7.98, sigma.x = 4.04)
-ztest_O_worse
-
-ztest_O_better = z.test(x=O_better$Screen_Time_Hours, mu=7.98, sigma.x = 4.04)
-ztest_O_better
-```
-# Chi-squared test
+- Chi-square Test
 
 ```{r}
-chitest = chisq.test(table(Health_Analysis$Group, Health_Analysis$Mental_category))
-chitest
+group_table <- table(Health_Analysis$Group, Health_Analysis$Mental_category)
 
-chitest$statistic
-chitest$p.value
-chitest$parameter
+chisq.test(group_table)
 ```
+
+- Since p = 0.20 > 0.05, we fail to reject the null hypothesis. There is no statistically significant association between the six gender–screen time groups and self-reported mental health status at the 0.05 significance level. 
+- There isn't enough statistical evidence to suggest that mental health status differs significantly across the six categories.
+
+# Two-way ANOVA Statistical test
+
+- The two-way ANOVA examines two main effects and one interaction:
+
+1.**Gender:** Whether average daily screen time differs significantly among Female, Male, and Other participants, regardless of mental health status
+
+2.**Mental Health Status:** Whether average daily screen time differs significantly between individuals reporting poorer and better mental health, regardless of gender
+
+3.**Gender x Mental Health status Interaction:** Whether the difference in average daily screen time between individuals reporting poorer and better mental health varies significantly across gender categories.
+
+```{r}
+Health_Analysis$Mental_category <- as.factor(Health_Analysis$Mental_category)
+
+group_anova <- aov(Screen_Time_Hours ~ Gender_category * Mental_category,data = Health_Analysis)
+
+summary(group_anova)
+```
+
+- **Null Hypothesis:**
+
+1.**Gender:** Average daily screen time is equal across all gender categories, regardless of mental health status.
+
+2.**Mental health Status:** Average daily screen time is equal between individuals reporting poorer and better mental health, regardless of gender.
+
+3.**Interaction:** The difference in average daily screen time between individuals reporting poorer and better mental health does not vary across gender categories.
+
+- **Alternative Hypothesis:**
+
+1.**Gender:** Average daily screen time is not equal across all gender categories, regardless of mental health status.
+
+2.**Mental health Status:** Average daily screen time is not equal between individuals reporting poorer and better mental health, regardless of gender.
+
+3.**Interaction:** The difference in average daily screen time between individuals reporting poorer and better mental health varies across gender categories.
+
+**Result of ANOVA:**
+
+- Since all three p-values (Gender: p = 0.11, Mental Health Status: p = 0.31, and Gender × Mental Health Status Interaction: p = 0.37) are greater than 0.05, we fail to reject all three null hypotheses. 
+- There are no statistically significant differences in average daily screen time across gender categories or between individuals reporting poorer and better mental health at the 0.05 significance level. 
+- Additionally, there is no statistically significant interaction between gender and mental health status. Therefore, there isn't enough statistical evidence to suggest that average daily screen time differs significantly by gender, mental health status, or their interaction.
 
 ```{r}
 gender_high <- Health_Analysis %>%
