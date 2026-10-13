@@ -33,7 +33,7 @@ options(scientific=T, digits = 3)
 # options(scipen=9, digits = 3) 
 ```
 
-# Read csv file
+# Read excel file
 
 ```{r}
 library(readxl)
@@ -50,7 +50,7 @@ summary(Health_Analysis)
 sum(is.na(Health_Analysis))
 ```
 
-- There are 0 "NA" observations in the data. 
+- There are 0 "NA" observations in the data.
 
 # Creating screen-time categories
 
@@ -61,15 +61,15 @@ Health_Analysis$Screen_category <- ifelse(Health_Analysis$Screen_Time_Hours > 5,
 # Creating Gender Categories
 
 ```{r}
-Health_Analysis$Sleep_category <- as.factor(Health_Analysis$Gender)
-
-names(Health_Analysis)[names(Health_Analysis) == "Sleep_catego"] <- "Gender_category"
-``` 
+Health_Analysis$Gender_category <- as.factor(Health_Analysis$Gender)
+```
 
 # Create Mental Health Status Category
 
 ```{r}
-Health_Analysis$Mental_category <- ifelse(Health_Analysis$Mental_Health_Status %in% c("Poor", "Fair"), 0, 1)
+Health_Analysis$Mental_category <- ifelse(Health_Analysis$Mental_Health_Status %in% c("Poor", "Fair"), 0, ifelse(Health_Analysis$Mental_Health_Status %in% c("Good", "Excellent"), 1, NA))
+
+Health_Analysis$Mental_category <- as.factor(Health_Analysis$Mental_category)
 ```
 
 # Create comparison groups: Female (high/low screentime), Male(high/low screentime), Other (high/low screentime)
@@ -95,8 +95,7 @@ prop.table(table(Health_Analysis$Group,Health_Analysis$Mental_category), margin 
 # Check Percentages across groups
 
 ```{r}
-round(prop.table(table(Health_Analysis$Group, Health_Analysis$Mental_category),
-    margin = 1) * 100, 2)
+round(prop.table(table(Health_Analysis$Group, Health_Analysis$Mental_category), margin = 1) * 100, 2)
 ```
 
 #Chi-Square Statistical test
