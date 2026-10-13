@@ -157,6 +157,13 @@ summary(group_anova)
 - There are no statistically significant differences in average daily screen time across gender categories or between individuals reporting poorer and better mental health at the 0.05 significance level. 
 - Additionally, there is no statistically significant interaction between gender and mental health status. Therefore, there isn't enough statistical evidence to suggest that average daily screen time differs significantly by gender, mental health status, or their interaction.
 
+# Data Visualizations
+```{r}
+library(ggplot2)
+library(dplyr)
+```
+- Boxplots of High & Low Daily Screen Time by Gender and Mental Health Status
+
 ```{r}
 gender_high <- Health_Analysis %>%
   filter(Screen_category == "High")
@@ -164,48 +171,51 @@ gender_high <- Health_Analysis %>%
 gender_low <- Health_Analysis %>%
   filter(Screen_category == "Low")
 
-ggplot(data = gender_high, aes(x = Gender, y = Screen_Time_Hours, fill = factor(Mental_category))) +
+# High screen time
+ggplot(data = gender_high,
+       aes(x = Gender,
+           y = Screen_Time_Hours,
+           fill = Mental_category)) +
   geom_boxplot(colour = "black") +
   scale_fill_manual(
     values = c("0" = "yellow", "1" = "skyblue"),
     labels = c("Poorer", "Better"),
     name = "Mental Health Status") +
   labs(
-    title = "Boxplot of High Screen Time by Gender",
+    title = "High Daily Screen Time by Gender and Mental Health Status",
     x = "Gender",
-    y = "Screen Time (hrs)"
-  ) +
-  theme_minimal(base_size = 12) +
-  theme(axis.ticks.x = element_line(),                        
-        axis.title.x = element_text(margin = margin(t = 10),
-                                    size = 10, face = "bold"), 
-        axis.text.y = element_text(size = 9),
-        axis.title.y = element_text(margin = margin(t = 10),
-                                    size = 10, face = "bold"), 
-        plot.title.position = "plot",                          
-        plot.title = element_text(size = 12, face = "bold"))
+    y = "Screen Time (hrs)") + theme_minimal(base_size = 12) + theme(
+    axis.ticks.x = element_line(), axis.title.x = element_text(
+    margin = margin(t = 10),
+      size = 10, face = "bold"),
+    axis.text.y = element_text(size = 9),
+    axis.title.y = element_text(
+      margin = margin(r = 10),
+      size = 10, face = "bold"),  plot.title.position = "plot",
+    plot.title = element_text(size = 12, face = "bold") )
 
-ggplot(data = gender_low, aes(x = Gender, y = Screen_Time_Hours, fill = factor(Mental_category))) +
+
+ggplot(data = gender_low,
+       aes(x = Gender,
+           y = Screen_Time_Hours,
+           fill = Mental_category)) +
   geom_boxplot(colour = "black") +
   scale_fill_manual(
     values = c("0" = "yellow", "1" = "skyblue"),
     labels = c("Poorer", "Better"),
-    name = "Mental Health Status") +
-  labs(
-    title = "Boxplot of Low Screen Time by Gender",
-    x = "Gender",
-    y = "Screen Time (hrs)",
-  ) +
-  theme_minimal(base_size = 12) +
-  theme(axis.ticks.x = element_line(),                        
-        axis.title.x = element_text(margin = margin(t = 10),
-                                    size = 10, face = "bold"), 
-        axis.text.y = element_text(size = 9),
-        axis.title.y = element_text(margin = margin(t = 10),
-                                    size = 10, face = "bold"), 
-        plot.title.position = "plot",                          
-        plot.title = element_text(size = 12, face = "bold"))
+    name = "Mental Health Status") + labs( title = "Low Daily Screen Time by Gender and Mental Health Status",
+    x = "Gender", y = "Screen Time (hrs)") + theme_minimal(base_size = 12) +
+  theme( axis.ticks.x = element_line(), axis.title.x = element_text(
+      margin = margin(t = 10),
+      size = 10, face = "bold"), axis.text.y = element_text(size = 9),
+    axis.title.y = element_text(margin = margin(r = 10), size = 10, face = "bold"),
+    plot.title.position = "plot",
+    plot.title = element_text(size = 12, face = "bold"))
+```
 
+- Histogram and Stacked Bar Chart
+
+```{r}
 male_sth <- Health_Analysis %>%
   filter(Gender == "Male")
 
@@ -266,5 +276,24 @@ ggplot(data = other_sth, aes(x = Screen_Time_Hours)) +
         plot.title.position = "plot",                          
         plot.title = element_text(size = 12, face = "bold"))
 
+
+ggplot(Health_Analysis,
+       aes(x = Group, fill = Mental_category)) +
+  geom_bar(position = "fill", colour = "black") +
+  scale_y_continuous(labels = scales::percent) +
+  scale_fill_manual(
+    values = c("0" = "yellow", "1" = "skyblue"),
+    labels = c("Poorer", "Better"),
+    name = "Mental Health Status"
+  ) +
+  labs(
+    title = "Mental Health Status by Gender and Daily Screen Time",
+    x = "Gender and Screen-Time Group",
+    y = "Percentage of Participants"
+  ) +
+  theme_minimal(base_size = 12) +
+  theme(
+    axis.text.x = element_text(angle = 45, hjust = 1),
+    plot.title = element_text(size = 12, face = "bold"))
 ```
 
