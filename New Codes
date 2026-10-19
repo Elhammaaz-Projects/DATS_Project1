@@ -97,6 +97,28 @@ prop.table(table(Health_Analysis$Group,Health_Analysis$Mental_category), margin 
 ```{r}
 round(prop.table(table(Health_Analysis$Group, Health_Analysis$Mental_category), margin = 1) * 100, 2)
 ```
+# Check overall Mean, Standard Deviation, and Variance
+
+```{r}
+mean(Health_Analysis$Screen_Time_Hours)
+sd(Health_Analysis$Screen_Time_Hours)
+var(Health_Analysis$Screen_Time_Hours)
+```
+# Check Mean, Standard Deviation, and Variance by gender
+
+```{r}
+library(dplyr)
+
+Health_Analysis %>% group_by(Gender_category) %>% summarise(Mean = mean(Screen_Time_Hours), SD = sd(Screen_Time_Hours), Variance = var(Screen_Time_Hours))
+```
+# Check Mean, SD, and variance by gender AND mental health status
+
+```{r}
+library(dplyr)
+
+
+Health_Analysis %>% group_by(Gender_category, Mental_category) %>% summarise(Count = n(), Mean = mean(Screen_Time_Hours), SD = sd(Screen_Time_Hours), Variance = var(Screen_Time_Hours),.groups = "drop")
+```
 
 #Chi-Square Statistical test
 
