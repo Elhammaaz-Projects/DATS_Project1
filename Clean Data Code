@@ -1,0 +1,41 @@
+library(dplyr)
+library(tidyverse)
+library(tidyr)
+library(ggplot2)
+library(ezids)
+library(GGally)
+library(corrplot)
+library(car)
+library(pROC)
+
+income <- read.csv("/Users/dylanquadrini/Desktop/DATS6101/adults.csv")
+
+summary(income)
+
+unique(income$NATIVE_COUNTRY)
+
+incomeus <- income %>%
+  filter(NATIVE_COUNTRY == " United-States")
+
+unique(incomeus$EDUCATION)
+
+unique(incomeus$WORKCLASS)
+
+incomeus <- subset(incomeus, WORKCLASS != " ?")
+
+unique(incomeus$MARITAL_STATUS)
+
+unique(incomeus$OCCUPATION)
+
+incomeus <- subset(incomeus, OCCUPATION != " ?")
+
+unique(incomeus$RELATIONSHIP)
+
+unique(incomeus$RACE)
+
+unique(incomeus$SEX)
+
+incomeus <- income %>%
+  filter(NATIVE_COUNTRY == " United-States")
+
+incomeus <- subset(incomeus, select = -c(CAPITAL_GAIN, CAPITAL_LOSS))
