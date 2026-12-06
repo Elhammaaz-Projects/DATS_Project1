@@ -1,0 +1,55 @@
+```{r}
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+library(ezids)
+library(corrplot)
+library(car)
+library(pROC)
+```
+
+```{r}
+income = read.csv("adult.csv", header=T) 
+str(income)
+```
+
+```{r}
+unique(income$NATIVE_COUNTRY)
+
+incomeus <- income %>%
+  filter(NATIVE_COUNTRY == " United-States")
+
+unique(incomeus$EDUCATION)
+
+unique(incomeus$WORKCLASS)
+
+incomeus <- subset(incomeus, WORKCLASS != " ?")
+
+unique(incomeus$MARITAL_STATUS)
+
+unique(incomeus$OCCUPATION)
+
+incomeus <- subset(incomeus, OCCUPATION != " ?")
+
+unique(incomeus$RELATIONSHIP)
+
+unique(incomeus$RACE)
+
+unique(incomeus$SEX)
+
+incomeus <- income %>%
+  filter(NATIVE_COUNTRY == " United-States")
+
+incomeus <- subset(incomeus, select = -c(CAPITAL_GAIN, CAPITAL_LOSS))
+
+unique(incomeus$PREDICTION)
+incomeus$PREDICTION <- as.numeric(incomeus$PREDICTION == " >50K")
+```
+
+#H0: Hours worked per week has a significant impact on the probability of adults in the US earning more than $50,000 annually
+#H1: Hours worked per week does not have a significant impact on the probability of adults in the US earning more than $50,000 annually
+
+```{r}
+work_predict <- lm(PREDICTION ~ HOURS_PER_WEEK, data = incomeus)
+summary(work_predict)
+```
