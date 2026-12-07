@@ -1,0 +1,146 @@
+library(dplyr)
+library(tidyverse)
+library(tidyr)
+library(ggplot2)
+library(ezids)
+library(GGally)
+library(corrplot)
+library(car)
+library(pROC)
+
+income <- read.csv("/Users/dylanquadrini/Desktop/DATS6101/adults.csv")
+
+summary(income)
+
+unique(income$NATIVE_COUNTRY)
+
+incomeus <- income %>%
+  filter(NATIVE_COUNTRY == " United-States")
+
+unique(incomeus$EDUCATION)
+
+unique(incomeus$WORKCLASS)
+
+incomeus <- subset(incomeus, WORKCLASS != " ?")
+
+unique(incomeus$MARITAL_STATUS)
+
+unique(incomeus$OCCUPATION)
+
+incomeus <- subset(incomeus, OCCUPATION != " ?")
+
+unique(incomeus$RELATIONSHIP)
+
+unique(incomeus$RACE)
+
+unique(incomeus$SEX)
+
+incomeus <- income %>%
+  filter(NATIVE_COUNTRY == " United-States")
+
+incomeus <- subset(incomeus, select = -c(CAPITAL_GAIN, CAPITAL_LOSS))
+
+#H0: Age has a significant impact on the likelihood of adults in the US earning more than $50,000 annually
+#H1: Age does not have a significant impact on the likelihood of adults in the US earning more than $50,000 annually
+
+unique(incomeus$PREDICTION)
+
+incomeus$PREDICTION <- as.numeric(incomeus$PREDICTION == " >50K")
+
+incomeus <- incomeus %>%
+  mutate(
+    OCCUPATION = as.factor(OCCUPATION),
+    WORKCLASS = as.factor(WORKCLASS),
+    MARITAL_STATUS = as.factor(MARITAL_STATUS),
+    RELATIONSHIP = as.factor(RELATIONSHIP)
+  )
+
+# Log Regression 1
+
+predict_age1<- glm(PREDICTION ~ AGE, data = incomeus, family = "binomial")
+
+pa1_odds <- predict(predict_age1, newdata = incomeus)
+
+coef(predict_age1)
+summary(predict_age1)
+
+# Log Regression 2
+
+predict_age2 <- glm(PREDICTION ~ AGE + WORKCLASS, data = incomeus, family = "binomial")
+
+summary(predict_age2)
+
+anova(predict_age1, predict_age2)
+
+# Log Regression 3
+
+predict_age3 <- glm(PREDICTION ~ AGE + WORKCLASS + OCCUPATION, data = incomeus, family = "binomial")
+
+summary(predict_age3)
+
+anova(predict_age2, predict_age3)
+
+pa3_predict <- predict(predict_age3, newdata = incomeus, type = "response")
+
+pa3_occ <- ifelse(pa3_predict > 0.5, 1, 0)
+
+pa3_matrix <- table(Actual = incomeus$PREDICTION, Predicted = pa3_occ)
+print(pa3_matrix)
+
+accuracy_matrix1 <- sum(diag(pa3_matrix)) / sum(pa3_matrix)
+print(accuracy_matrix1)
+
+pa3_roc <- roc(incomeus$PREDICTION, pa3_predict)
+
+auc(pa3_roc)
+
+# Log Regression 4
+
+predict_age4 <- glm(PREDICTION ~ AGE + WORKCLASS + OCCUPATION + MARITAL_STATUS, data = incomeus, family = "binomial")
+
+summary(predict_age4)
+
+anova(predict_age3, predict_age4)
+
+pa4_predict <- predict(predict_age4, newdata = incomeus, type = "response")
+
+pa4_occ <- ifelse(pa4_predict > 0.5, 1, 0)
+
+pa4_matrix <- table(Actual = incomeus$PREDICTION, Predicted = pa4_occ)
+print(pa4_matrix)
+
+accuracy_matrix2 <- sum(diag(pa4_matrix)) / sum(pa4_matrix)
+print(accuracy_matrix2)
+
+pa4_roc <- roc(incomeus$PREDICTION, pa4_predict)
+
+auc(pa4_roc)
+
+anova(predict_age3, predict_age4, test = "Chisq")
+
+# FPR and FNR Calculations
+
+FPR1 <- pa3_matrix[1,2] / sum(pa3_matrix[1,])
+FNR1 <- pa3_matrix[2,1] / sum(pa3_matrix[2,])
+
+FPR1
+FNR1
+
+FPR2 <- pa4_matrix[1,2] / sum(pa4_matrix[1,])
+FNR2 <- pa4_matrix[2,1] / sum(pa4_matrix[2,])
+
+FPR2
+FNR2
+
+plot(pa3_roc, 
+     main = "Model 3 ROC Curve", 
+     col = "blue",       
+     lwd = 3,               
+     print.auc = TRUE,      
+     legacy.axes = TRUE)
+
+plot(pa4_roc, 
+     main = "Model 4 ROC Curve", 
+     col = "red",       
+     lwd = 3,               
+     print.auc = TRUE,      
