@@ -50,7 +50,7 @@ incomeus$OCCUPATION <- as.factor(incomeus$OCCUPATION)
 #H1: Hours worked per week does not have a significant impact on the probability of adults in the US earning more than $50,000 annually
 
 ```{r}
-work_predict <- lm(PREDICTION ~ HOURS_PER_WEEK, data = incomeus, family = "binomial")
+work_predict <- glm(PREDICTION ~ HOURS_PER_WEEK, data = incomeus, family = "binomial")
 summary(work_predict)
 coef(work_predict)
 
@@ -60,7 +60,7 @@ auc(wp_roc)
 ```
 
 ```{r}
-work_predict2 <- lm(PREDICTION ~ HOURS_PER_WEEK + WORKCLASS, data = incomeus, family = "binomial")
+work_predict2 <- glm(PREDICTION ~ HOURS_PER_WEEK + WORKCLASS, data = incomeus, family = "binomial")
 summary(work_predict2)
 coef(work_predict2)
 anova(work_predict, work_predict2)
@@ -71,7 +71,7 @@ auc(wp_roc2)
 ```
 
 ```{r}
-work_predict3 <- lm(PREDICTION ~ HOURS_PER_WEEK + WORKCLASS + OCCUPATION, data = incomeus, family = "binomial")
+work_predict3 <- glm(PREDICTION ~ HOURS_PER_WEEK + WORKCLASS + OCCUPATION, data = incomeus, family = "binomial")
 summary(work_predict3)
 #coef(work_predict3)
 anova(work_predict2, work_predict3)
@@ -86,7 +86,7 @@ auc(wp_roc3)
 ```
 
 ```{r}
-work_predict4 <- lm(PREDICTION ~ HOURS_PER_WEEK + WORKCLASS + OCCUPATION + MARITAL_STATUS, data = incomeus, family = "binomial")
+work_predict4 <- glm(PREDICTION ~ HOURS_PER_WEEK + WORKCLASS + OCCUPATION + MARITAL_STATUS, data = incomeus, family = "binomial")
 summary(work_predict4)
 #coef(work_predict4)
 anova(work_predict3, work_predict4)
