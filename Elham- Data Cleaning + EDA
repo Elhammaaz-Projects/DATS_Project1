@@ -39,6 +39,8 @@ sum(duplicated(incomeus))
 summary(incomeus)
 str(incomeus)
 
+table(incomeus$EDUCATION)
+table(incomeus$PREDICTION)
 table(incomeus$EDUCATION, incomeus$PREDICTION)
 
 ggplot(incomeus, aes(x = EDUCATION, fill = PREDICTION)) +
