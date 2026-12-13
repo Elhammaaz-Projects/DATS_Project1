@@ -1,36 +1,28 @@
 #Chi-Square Test
-
 income_table <- table(incomeus$EDUCATION, incomeus$PREDICTION)
-
 chisq.test(income_table)
 
 #Binary logistic regression
-
 incomeus$Income <- ifelse(incomeus$PREDICTION == ">50K", 1, 0)
 table(incomeus$Income)
 
-# Model 1: Binary Logistic Regression (Education and Income)
-
+# Model 1: Binary Logistic Regression (Education)
 model1 <- glm(Income ~ EDUCATION, data = incomeus, family = binomial)
 summary(model1)
 
-# Model 2: Binary Logistic Regression (Education and income and Age)
-
+# Model 2: Binary Logistic Regression (Education and Age)
 model2 <- glm(Income ~ EDUCATION + AGE, data = incomeus, family = binomial)
 summary(model2)
 
-# Model 3: Binary Logistic Regression (Education and Income and Marital Status)
-
+# Model 3: Binary Logistic Regression (Education and Age and Marital Status)
 model3 <- glm(Income ~ EDUCATION + AGE + MARITAL_STATUS, data = incomeus, family = binomial)
 summary(model3)
 
-# Model 4: Binary Logistic Regression (Education and Income and Marital Status and Sex)
-
+# Model 4: Binary Logistic Regression (Education and Age and Marital Status and Sex)
 model4 <- glm(Income ~ EDUCATION + MARITAL_STATUS + SEX + AGE, data = incomeus, family = binomial)
 summary(model4)
 
 #Logistic Regression Assessment: ROC and AUC
-
 library(pROC)
 
 prob1 <- predict(model1, type = "response")
@@ -39,7 +31,6 @@ prob3 <- predict(model3, type = "response")
 prob4 <- predict(model4, type = "response")
 
 #ROC
-
 roc1 <- roc(incomeus$Income, prob1)
 roc2 <- roc(incomeus$Income, prob2)
 roc3 <- roc(incomeus$Income, prob3)
@@ -54,14 +45,61 @@ legend("bottomright", legend = c("Model 1", "Model 2", "Model 3", "Model 4"),
 col = c("blue", "red", "green", "purple"), lty = 1)
 
 #AUC
-
 auc(roc1)
 auc(roc2)
 auc(roc3)
 auc(roc4)
 
-#Compare models using ANOVA and AIC
-
+#Compare models using ANOVA and AIC and BIC
 anova(model1, model2, model3, model4, test = "Chisq")
-
 AIC(model1, model2, model3, model4)
+BIC(model1, model2, model3, model4)
+
+# Confusion Matrix: Cutoff = 0.50
+pred4 <- ifelse(prob4 >= 0.50, 1, 0)
+table(Actual = incomeus$Income, Predicted = pred4)
+
+cm4 <- table(Actual = incomeus$Income, Predicted = pred4)
+
+# McFadden's Pseudo R-Squared
+1 - (model1$deviance / model1$null.deviance)
+1 - (model2$deviance / model2$null.deviance)
+1 - (model3$deviance / model3$null.deviance)
+1 - (model4$deviance / model4$null.deviance)
+
+# Classification Performance
+TN <- cm4[1,1]
+FP <- cm4[1,2]
+FN <- cm4[2,1]
+TP <- cm4[2,2]
+
+# Accuracy
+accuracy <- (TP + TN) / sum(cm4)
+accuracy
+
+# Precision
+precision <- TP / (TP + FP)
+precision
+
+# Recall Rate (Sensitivity)
+recall <- TP / (TP + FN)
+recall
+
+# Specificity
+specificity <- TN / (TN + FP)
+specificity
+
+# F1-Score
+F1 <- 2 * (precision * recall) / (precision + recall)
+F1
+
+# Classification Tree
+library(rpart)
+library(rpart.plot)
+
+tree_model <- rpart(as.factor(Income) ~ EDUCATION + AGE + MARITAL_STATUS + SEX,
+data = incomeus, method = "class")
+summary(tree_model)
+
+rpart.plot(tree_model, main = "Classification Tree for Annual Income")
+
