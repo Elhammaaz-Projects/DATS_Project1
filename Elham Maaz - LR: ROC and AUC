@@ -1,0 +1,67 @@
+#Chi-Square Test
+
+income_table <- table(incomeus$EDUCATION, incomeus$PREDICTION)
+
+chisq.test(income_table)
+
+#Binary logistic regression
+
+incomeus$Income <- ifelse(incomeus$PREDICTION == ">50K", 1, 0)
+table(incomeus$Income)
+
+# Model 1: Binary Logistic Regression (Education and Income)
+
+model1 <- glm(Income ~ EDUCATION, data = incomeus, family = binomial)
+summary(model1)
+
+# Model 2: Binary Logistic Regression (Education and income and Age)
+
+model2 <- glm(Income ~ EDUCATION + AGE, data = incomeus, family = binomial)
+summary(model2)
+
+# Model 3: Binary Logistic Regression (Education and Income and Marital Status)
+
+model3 <- glm(Income ~ EDUCATION + AGE + MARITAL_STATUS, data = incomeus, family = binomial)
+summary(model3)
+
+# Model 4: Binary Logistic Regression (Education and Income and Marital Status and Sex)
+
+model4 <- glm(Income ~ EDUCATION + MARITAL_STATUS + SEX + AGE, data = incomeus, family = binomial)
+summary(model4)
+
+#Logistic Regression Assessment: ROC and AUC
+
+library(pROC)
+
+prob1 <- predict(model1, type = "response")
+prob2 <- predict(model2, type = "response")
+prob3 <- predict(model3, type = "response")
+prob4 <- predict(model4, type = "response")
+
+#ROC
+
+roc1 <- roc(incomeus$Income, prob1)
+roc2 <- roc(incomeus$Income, prob2)
+roc3 <- roc(incomeus$Income, prob3)
+roc4 <- roc(incomeus$Income, prob4)
+
+plot(roc1, col = "blue", main = "ROC Curve Comparison")
+plot(roc2, col = "red", add = TRUE)
+plot(roc3, col = "green", add = TRUE)
+plot(roc4, col = "purple", add = TRUE)
+
+legend("bottomright", legend = c("Model 1", "Model 2", "Model 3", "Model 4"),
+col = c("blue", "red", "green", "purple"), lty = 1)
+
+#AUC
+
+auc(roc1)
+auc(roc2)
+auc(roc3)
+auc(roc4)
+
+#Compare models using ANOVA and AIC
+
+anova(model1, model2, model3, model4, test = "Chisq")
+
+AIC(model1, model2, model3, model4)
