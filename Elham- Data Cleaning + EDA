@@ -1,0 +1,52 @@
+#Data-Cleaning
+library(tidyverse)
+
+income <- read.csv("C:/Users/Ibtisam/Downloads/adult.csv")
+
+head(income)
+str(income)
+summary(income)
+
+income <- income %>% mutate(across(where(is.character), str_trim))
+
+colSums(is.na(income))
+colSums(income == "?", na.rm = TRUE)
+
+income_clean <- income %>% drop_na() %>% filter(if_all(everything(), ~ .x != "?"))
+
+colSums(is.na(income_clean))
+colSums(income_clean == "?")
+
+nrow(income)
+nrow(income_clean)
+sum(duplicated(income_clean))
+
+income_clean <- distinct(income_clean)
+
+sum(duplicated(income_clean))
+nrow(income_clean)
+
+incomeus <- income_clean %>% filter(NATIVE_COUNTRY == "United-States")
+
+unique(incomeus$NATIVE_COUNTRY)
+nrow(incomeus)
+colSums(is.na(incomeus))
+colSums(incomeus == "?")
+sum(duplicated(incomeus))
+
+#EDA/Graphical representation
+
+summary(incomeus)
+str(incomeus)
+
+table(incomeus$EDUCATION)
+table(incomeus$PREDICTION)
+table(incomeus$EDUCATION, incomeus$PREDICTION)
+
+ggplot(incomeus, aes(x = EDUCATION, fill = PREDICTION)) +
+  geom_bar() +
+  coord_flip() +
+  labs(title = "Relationship Between Education Level and Annual Income",
+       x = "Education Level",
+       y = "Number of Individuals",
+       fill = "Annual Income")

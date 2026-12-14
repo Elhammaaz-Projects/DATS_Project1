@@ -1,0 +1,231 @@
+setwd("/Users/dylanquadrini/Desktop/DATS6101/")
+
+rm(list = ls()) 
+
+library(dplyr)
+library(tidyverse)
+library(tidyr)
+library(ggplot2)
+library(ezids)
+library(GGally)
+library(corrplot)
+library(car)
+library(pROC)
+library(rpart)
+library(rpart.plot)
+
+knitr::opts_chunk$set(warning = F, message = F)
+options(scientific=T, digits = 3) 
+
+income <- read.csv("/Users/dylanquadrini/Desktop/DATS6101/adults.csv")
+
+summary(income)
+
+unique(income$NATIVE_COUNTRY)
+
+incomeus <- income %>%
+  filter(NATIVE_COUNTRY == " United-States")
+
+unique(incomeus$EDUCATION)
+
+unique(incomeus$WORKCLASS)
+
+incomeus <- subset(incomeus, WORKCLASS != " ?")
+
+unique(incomeus$MARITAL_STATUS)
+
+unique(incomeus$OCCUPATION)
+
+incomeus$OCCUPATION <- trimws(incomeus$OCCUPATION)
+
+unique(incomeus$OCCUPATION)
+
+incomeus <- subset(incomeus, OCCUPATION != "?")
+
+unique(incomeus$OCCUPATION)
+
+unique(incomeus$RELATIONSHIP)
+
+unique(incomeus$RACE)
+
+unique(incomeus$SEX)
+
+incomeus <- subset(incomeus, select = -c(CAPITAL_GAIN, CAPITAL_LOSS))
+
+ggplot(data = incomeus, aes(x = WORKCLASS)) +
+  geom_bar(fill = "steelblue", width = 0.9) +               
+  labs(
+    title = "Work Class Totals",
+    x = "Work Class",
+    y = "Total"
+  ) +
+  theme_minimal(base_size = 12) +
+  scale_y_continuous(labels = scales::label_comma()) +
+  theme(axis.ticks.x = element_line(),                        
+        axis.title.x = element_text(margin = margin(t = 10),
+                                    size = 10, face = "bold"), 
+        axis.text.y = element_text(size = 9),
+        axis.title.y = element_text(margin = margin(t = 10),
+                                    size = 10, face = "bold"), 
+        plot.title.position = "plot",                          
+        plot.title = element_text(size = 12, face = "bold"))
+
+unique(incomeus$OCCUPATION)
+
+ggplot(data = incomeus, mapping = aes(x = AGE, y = HOURS_PER_WEEK, color = OCCUPATION)) +
+  geom_point() +
+  scale_color_manual(
+    values = c(
+      "Adm-clerical" = "red",
+      "Exec-managerial" = "orange",
+      "Handlers-cleaners" = "yellow",
+      "Prof-specialty" = "green",
+      "Sales" = "blue",
+      "Farming-fishing" = "purple",
+      "Machine-op-inspct" = "pink",
+      "Other-service" = "brown",
+      "Transport-moving" = "turquoise",
+      "Tech-support" = "black",
+      "Craft-repair" = "darkgreen",
+      "Protective-serv" = "gold",
+      "Armed-Forces" = "darkred",
+      "Priv-house-serv" = "lightblue"
+    )
+  ) +
+  labs(
+    title = "Occupation by Age and Hours Worked",
+    subtitle = NULL,
+    x = "Hours Worked",
+    y = "Age"
+  ) +
+  theme_minimal(base_size = 12) +
+  theme(                          
+    axis.ticks.x = element_line(),                        
+    axis.title.x = element_text(margin = margin(t = 10),
+                                size = 12, face = "bold"), 
+    axis.title.y = element_text(margin = margin(t = 10),
+                                size = 12, face = "bold"), 
+    axis.text.y = element_text(size = 12),                 
+    plot.title.position = "plot",                          
+    plot.title = element_text(size = 14, face = "bold"),
+    plot.subtitle = element_text(size = 12, face = "italic",
+                                 margin = margin(t = 2, b = 10)),
+    plot.caption.position = "plot",                        
+    plot.caption = element_text(hjust = 0, size = 9,
+                                margin = margin(t = 10)),  
+    legend.position = "top",                               
+    legend.title = element_blank())
+
+#H0: Age does not have a significant impact on the likelihood of adults in the US earning more than $50,000 annually
+#H1: Age has a significant impact on the likelihood of adults in the US earning more than $50,000 annually
+
+unique(incomeus$PREDICTION)
+
+incomeus$PREDICTION <- as.numeric(incomeus$PREDICTION == " >50K")
+
+incomeus <- incomeus %>%
+  mutate(
+    OCCUPATION = as.factor(OCCUPATION),
+    WORKCLASS = as.factor(WORKCLASS),
+    MARITAL_STATUS = as.factor(MARITAL_STATUS),
+    RELATIONSHIP = as.factor(RELATIONSHIP)
+  )
+
+# Log Regression 1
+
+predict_age1<- glm(PREDICTION ~ AGE, data = incomeus, family = "binomial")
+
+pa1_odds <- predict(predict_age1, newdata = incomeus)
+
+coef(predict_age1)
+summary(predict_age1)
+
+# Log Regression 2
+
+predict_age2 <- glm(PREDICTION ~ AGE + WORKCLASS, data = incomeus, family = "binomial")
+
+summary(predict_age2)
+
+anova(predict_age1, predict_age2)
+
+# Log Regression 3
+
+predict_age3 <- glm(PREDICTION ~ AGE + WORKCLASS + OCCUPATION, data = incomeus, family = "binomial")
+
+summary(predict_age3)
+
+anova(predict_age2, predict_age3)
+
+pa3_predict <- predict(predict_age3, newdata = incomeus, type = "response")
+
+pa3_occ <- ifelse(pa3_predict > 0.5, 1, 0)
+
+pa3_matrix <- table(Actual = incomeus$PREDICTION, Predicted = pa3_occ)
+print(pa3_matrix)
+
+accuracy_matrix1 <- sum(diag(pa3_matrix)) / sum(pa3_matrix)
+print(accuracy_matrix1)
+
+pa3_roc <- roc(incomeus$PREDICTION, pa3_predict)
+
+auc(pa3_roc)
+
+table(incomeus$OCCUPATION, useNA = "ifany")
+
+table(incomeus$OCCUPATION, incomeus$PREDICTION)
+
+# Log Regression 4
+
+predict_age4 <- glm(PREDICTION ~ AGE + WORKCLASS + OCCUPATION + MARITAL_STATUS, data = incomeus, family = "binomial")
+
+summary(predict_age4)
+
+anova(predict_age3, predict_age4)
+
+pa4_predict <- predict(predict_age4, newdata = incomeus, type = "response")
+
+pa4_occ <- ifelse(pa4_predict > 0.5, 1, 0)
+
+pa4_matrix <- table(Actual = incomeus$PREDICTION, Predicted = pa4_occ)
+print(pa4_matrix)
+
+accuracy_matrix2 <- sum(diag(pa4_matrix)) / sum(pa4_matrix)
+print(accuracy_matrix2)
+
+pa4_roc <- roc(incomeus$PREDICTION, pa4_predict)
+
+auc(pa4_roc)
+
+anova(predict_age3, predict_age4, test = "Chisq")
+
+# FPR and FNR Calculations
+
+FPR1 <- pa3_matrix[1,2] / sum(pa3_matrix[1,])
+FNR1 <- pa3_matrix[2,1] / sum(pa3_matrix[2,])
+
+FPR1
+FNR1
+
+FPR2 <- pa4_matrix[1,2] / sum(pa4_matrix[1,])
+FNR2 <- pa4_matrix[2,1] / sum(pa4_matrix[2,])
+
+FPR2
+FNR2
+
+plot(pa3_roc, 
+     main = "Model 3 ROC Curve", 
+     col = "blue",       
+     lwd = 3,               
+     print.auc = TRUE,      
+     legacy.axes = TRUE)
+
+plot(pa4_roc, 
+     main = "Model 4 ROC Curve", 
+     col = "red",       
+     lwd = 3,               
+     print.auc = TRUE,      
+     legacy.axes = TRUE)
+
+q2_tree <- rpart(as.factor(PREDICTION) ~ AGE + WORKCLASS + OCCUPATION + MARITAL_STATUS,
+                 data = incomeus, method = "class")
+summary(q2_tree)

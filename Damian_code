@@ -1,0 +1,130 @@
+```{r}
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+library(ezids)
+library(corrplot)
+library(car)
+library(pROC)
+```
+
+```{r}
+income = read.csv("adult.csv", header=T) 
+str(income)
+```
+
+```{r}
+unique(income$NATIVE_COUNTRY)
+
+incomeus <- income %>%
+  filter(NATIVE_COUNTRY == " United-States")
+
+unique(incomeus$EDUCATION)
+
+incomeus <- subset(incomeus, subset = WORKCLASS != " ?")
+
+unique(incomeus$WORKCLASS)
+
+unique(incomeus$MARITAL_STATUS)
+
+incomeus <- subset(incomeus, subset = OCCUPATION != " ?")
+
+unique(incomeus$OCCUPATION)
+
+unique(incomeus$RELATIONSHIP)
+
+unique(incomeus$RACE)
+
+unique(incomeus$SEX)
+
+incomeus <- subset(incomeus, select = -c(CAPITAL_GAIN, CAPITAL_LOSS))
+
+unique(incomeus$PREDICTION)
+incomeus$PREDICTION <- as.numeric(incomeus$PREDICTION == " >50K")
+
+incomeus$WORKCLASS <- as.factor(incomeus$WORKCLASS)
+incomeus$OCCUPATION <- as.factor(incomeus$OCCUPATION)
+```
+
+#H0: Hours worked per week has a significant impact on the probability of adults in the US earning more than $50,000 annually
+#H1: Hours worked per week does not have a significant impact on the probability of adults in the US earning more than $50,000 annually
+
+```{r}
+work_predict <- glm(PREDICTION ~ HOURS_PER_WEEK, data = incomeus, family = "binomial")
+summary(work_predict)
+coef(work_predict)
+
+wp <- predict(work_predict, newdata = incomeus)
+wp_roc <- roc(incomeus$PREDICTION, wp)
+auc(wp_roc)
+```
+
+```{r}
+work_predict2 <- glm(PREDICTION ~ HOURS_PER_WEEK + WORKCLASS, data = incomeus, family = "binomial")
+summary(work_predict2)
+coef(work_predict2)
+anova(work_predict, work_predict2)
+
+wp2 <- predict(work_predict2, newdata = incomeus)
+wp_roc2 <- roc(incomeus$PREDICTION, wp2)
+auc(wp_roc2)
+```
+
+```{r}
+work_predict3 <- glm(PREDICTION ~ HOURS_PER_WEEK + WORKCLASS + OCCUPATION, data = incomeus, family = "binomial")
+summary(work_predict3)
+#coef(work_predict3)
+anova(work_predict2, work_predict3)
+
+wp3 <- predict(work_predict3, newdata = incomeus)
+wp3_occ <- ifelse(wp3 > 0.5, 1, 0)
+wp3_matrix <- table(Actual = incomeus$PREDICTION, Predicted = wp3_occ)
+print(wp3_matrix)
+
+wp_roc3 <- roc(incomeus$PREDICTION, wp3)
+auc(wp_roc3)
+```
+
+```{r}
+work_predict4 <- glm(PREDICTION ~ HOURS_PER_WEEK + WORKCLASS + OCCUPATION + MARITAL_STATUS, data = incomeus, family = "binomial")
+summary(work_predict4)
+#coef(work_predict4)
+anova(work_predict3, work_predict4)
+
+wp4 <- predict(work_predict4, newdata = incomeus)
+wp4_occ <- ifelse(wp4 > 0.5, 1, 0)
+wp4_matrix <- table(Actual = incomeus$PREDICTION, Predicted = wp4_occ)
+print(wp4_matrix)
+
+wp_roc4 <- roc(incomeus$PREDICTION, wp4)
+auc(wp_roc4)
+```
+
+# FPR and FNR Calculations
+```{r}
+FPR1 <- wp3_matrix[1,2] / sum(wp3_matrix[1,])
+FNR1 <- wp3_matrix[2,1] / sum(wp3_matrix[2,])
+
+FPR1
+FNR1
+
+FPR2 <- wp4_matrix[1,2] / sum(wp4_matrix[1,])
+FNR2 <- wp4_matrix[2,1] / sum(wp4_matrix[2,])
+
+FPR2
+FNR2
+
+plot(wp_roc3, 
+     main = "Model 3 ROC Curve", 
+     col = "blue",       
+     lwd = 3,               
+     print.auc = TRUE,      
+     legacy.axes = TRUE)
+
+plot(wp_roc4, 
+     main = "Model 4 ROC Curve", 
+     col = "red",       
+     lwd = 3,               
+     print.auc = TRUE,      
+     legacy.axes = TRUE)  
+```
